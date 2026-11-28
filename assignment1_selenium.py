@@ -8,6 +8,7 @@ from selenium.webdriver.support.ui import Select, WebDriverWait
 # set up driver for firefox
 options = webdriver.FirefoxOptions()
 options.add_argument("--disable-blink-features=AutomationControlled")
+options.add_argument("-headless")
 options.add_argument(
     "user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
@@ -28,7 +29,7 @@ def start_driver():
     driver = webdriver.Firefox(options=options)
     wait = WebDriverWait(driver, 15)
 
-URL = "https://bababui-nails-2.vercel.app"
+URL = "http://13.185.76.222:3000"
 
 ### TEST SCRIPTS ###
 
