@@ -1,0 +1,48 @@
+- name: Connect to the app server and install Docker
+  hosts: app
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Wait until the new server accepts SSH (it may still be booting)
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+
+    - name: Gather facts
+      ansible.builtin.setup:
+
+    - name: Show which server we connected to
+      ansible.builtin.debug:
+        msg: "Connected to {{ ansible_hostname }} ({{ ansible_distribution }} {{ ansible_distribution_version }}), public IP {{ inventory_hostname }}"
+
+    - name: Wait for cloud-init / apt locks to finish on first boot
+      ansible.builtin.command: cloud-init status --wait
+      changed_when: false
+      failed_when: false
+
+    - name: Install Docker
+      ansible.builtin.apt:
+        name: [docker.io, curl]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Make sure Docker is running
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Let the ubuntu user run docker
+      ansible.builtin.user:
+        name: ubuntu
+        groups: docker
+        append: true
+
+    - name: Docker version
+      ansible.builtin.command: docker --version
+      register: docker_version
+      changed_when: false
+
+    - ansible.builtin.debug:
+        var: docker_version.stdout
