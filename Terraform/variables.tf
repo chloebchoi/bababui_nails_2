@@ -10,14 +10,7 @@ variable "instance_type" {
   default     = "m7i-flex.large"
 }
 
-variable "deploy_id" {
-  description = "To avoid pulling non-updated image"
+variable "key_name" {
+  description = "Name so ansible csn SSH in."
   type        = string
-  default     = "manual"
-}
-
-variable "env_file" {
-  description = "Secret file with database keys"
-  type        = string
-  sensitive   = true
 }
