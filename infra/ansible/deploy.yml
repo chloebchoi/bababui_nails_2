@@ -1,0 +1,56 @@
+- name: Run the bababui app as a Docker container
+  hosts: app
+  become: true
+
+  vars:
+    container_name: bababui
+    host_port: 80
+
+  tasks:
+    - name: Create app directory
+      ansible.builtin.file:
+        path: /opt/bababui
+        state: directory
+        mode: "0700"
+
+    - name: Copy runtime secrets (.env) to the server
+      ansible.builtin.copy:
+        src: "{{ env_file }}"
+        dest: /opt/bababui/.env
+        mode: "0600"
+      no_log: true
+
+    - name: Pull image {{ app_image }}
+      ansible.builtin.command: docker pull {{ app_image }}
+      changed_when: true
+
+    - name: Remove old container (if any)
+      ansible.builtin.command: docker rm -f {{ container_name }}
+      failed_when: false
+      changed_when: true
+
+    - name: Start new container
+      ansible.builtin.command: >
+        docker run -d --name {{ container_name }}
+        --restart unless-stopped
+        -p {{ host_port }}:3000
+        --env-file /opt/bababui/.env
+        {{ app_image }}
+      changed_when: true
+
+    - name: Wait for the app to respond
+      ansible.builtin.uri:
+        url: "http://localhost:{{ host_port }}/"
+        status_code: 200
+      register: health
+      retries: 20
+      delay: 3
+      until: health.status == 200
+
+    - name: docker ps
+      ansible.builtin.command: docker ps --filter name={{ container_name }}
+      register: ps
+      changed_when: false
+
+    - ansible.builtin.debug:
+        msg: "{{ ps.stdout_lines + ['', 'App (Docker) is live at http://' + inventory_hostname + '/'] }}"
