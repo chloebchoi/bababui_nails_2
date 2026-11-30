@@ -29,6 +29,11 @@ resource "aws_instance" "app_server" {
   }
 }
 
+resource "aws_ec2_instance_state" "app_server_state" {
+  instance_id = aws_instance.app_server.id
+  state       = "running"
+}
+
 resource "aws_eip" "web_eip" {
   domain = "vpc"
 }
