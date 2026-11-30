@@ -10,12 +10,6 @@ variable "instance_type" {
   default     = "m7i-flex.large"
 }
 
-variable "image" {
-  description = "Docker image to run."
-  type        = string
-  default     = "marcuslieu/bababui-nails:latest"
-}
-
 variable "deploy_id" {
   description = "To avoid pulling non-updated image"
   type        = string
