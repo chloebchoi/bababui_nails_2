@@ -11,7 +11,7 @@ kubectl create secret generic bababui-env --from-env-file=/opt/bababui/.env \
   --dry-run=client -o yaml | kubectl apply -f -
 
 if kubectl get deployment web-project > /dev/null 2>&1; then
-  kubectl set image deployment/web-project web-project="$IMAGE"
+  kubectl set image deployment/web-project *="$IMAGE"
   kubectl rollout restart deployment/web-project
 else
   kubectl create deployment web-project --image="$IMAGE" --port=3000
