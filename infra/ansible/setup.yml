@@ -15,7 +15,7 @@
       ansible.builtin.debug:
         msg: "Connected to {{ ansible_hostname }} ({{ ansible_distribution }} {{ ansible_distribution_version }}), public IP {{ inventory_hostname }}"
 
-    - name: Wait for cloud-init / apt locks to finish on first boot
+    - name: Wait for first setup from clout-init
       ansible.builtin.command: cloud-init status --wait
       changed_when: false
       failed_when: false
