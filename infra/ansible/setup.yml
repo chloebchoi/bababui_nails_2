@@ -4,14 +4,14 @@
   gather_facts: false
 
   tasks:
-    - name: Wait until the new server accepts SSH (it may still be booting)
+    - name: Wait til new server accepts SSH
       ansible.builtin.wait_for_connection:
         timeout: 300
 
-    - name: Gather facts
+    - name: Get facts
       ansible.builtin.setup:
 
-    - name: Show which server we connected to
+    - name: Show which server we are connected to
       ansible.builtin.debug:
         msg: "Connected to {{ ansible_hostname }} ({{ ansible_distribution }} {{ ansible_distribution_version }}), public IP {{ inventory_hostname }}"
 
